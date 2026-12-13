@@ -24,6 +24,19 @@ const heroLayers = Array.from(hero.querySelectorAll('.hero-layer'));
 const buttons = $('feature-selector');
 const query = $('query');
 const grid = $('episode-grid');
+const embed = document.createElement('iframe');
+embed.className = 'video-embed';
+embed.hidden = true;
+embed.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+embed.allowFullscreen = true;
+embed.referrerPolicy = 'strict-origin-when-cross-origin';
+player.after(embed);
+
+const watchExternally = element('a', 'button button-glass');
+watchExternally.hidden = true;
+watchExternally.target = '_blank';
+watchExternally.rel = 'noopener noreferrer';
+share.before(watchExternally);
 
 let episodes = demoEpisodes;
 let featured = episodes[0];
@@ -94,7 +107,7 @@ function episodeButton(episode, index) {
   const play = element('span', 'still-play');
   play.setAttribute('aria-hidden', 'true');
   play.innerHTML = playIcon;
-  const length = element('span', 'card-time', timecode(episode.duration));
+  const length = element('span', 'card-time', episode.provider || timecode(episode.duration));
   still.append(coverImage(episode), play, length);
   const caption = element('span', 'card-copy');
   caption.append(
@@ -210,6 +223,15 @@ function nextInPlaylist() {
   return playlist[playlist.indexOf(playing) + 1] ?? null;
 }
 
+function clearPlayback() {
+  if (embed.hasAttribute('src')) embed.removeAttribute('src');
+  if (player.hasAttribute('src')) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+}
+
 function openEpisode(episode, fromUrl = false) {
   const wasOpen = dialog.open;
   if (!wasOpen) previousFocus = document.activeElement;
@@ -226,10 +248,23 @@ function openEpisode(episode, fromUrl = false) {
   forward.hidden = nextInPlaylist() === null;
   clearTimeout(shareReset);
   share.textContent = 'Ссылка на выпуск';
-  player.poster = episode.poster || stillFallback;
-  player.src = episode.media;
+  clearPlayback();
+  const external = Boolean(episode.embed);
+  player.hidden = external;
+  embed.hidden = !external;
+  watchExternally.hidden = !external;
+
+  if (external) {
+    embed.title = episode.title + ' · ' + episode.provider;
+    embed.src = episode.embed;
+    watchExternally.href = episode.watch;
+    watchExternally.textContent = 'Открыть на ' + episode.provider;
+  } else {
+    player.poster = episode.poster || stillFallback;
+    player.src = episode.media;
+  }
   if (!wasOpen) dialog.showModal();
-  if (!fromUrl) player.play().catch(() => {});
+  if (!external && !fromUrl) player.play().catch(() => {});
 }
 
 function readLocation() {
@@ -287,9 +322,7 @@ dialog.addEventListener('click', (event) => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
 dialog.addEventListener('close', () => {
-  player.pause();
-  player.removeAttribute('src');
-  player.load();
+  clearPlayback();
   playing = null;
   previousFocus?.focus({ preventScroll: true });
   const url = new URL(window.location.href);
