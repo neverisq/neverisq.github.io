@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="TIXONSERIES — видеоархив. Нарезки с друзьями, выпуски и подборки.">
+  <meta property="og:title" content="TIXONSERIES">
+  <meta property="og:description" content="Нарезки с друзьями. Все выпуски и подборки в одном видеоархиве.">
+  <title>TIXONSERIES — видеоархив</title>
+  <link rel="icon" href="./assets/mark.png">
+  <link rel="preload" href="./assets/display.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./assets/hero.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./archive.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#episodes">К выпускам</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="wordmark" href="./" aria-label="TIXONSERIES, главная">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>TIXONSERIES</span>
+      </a>
+      <nav class="site-nav" aria-label="Разделы сайта">
+        <a href="#home" aria-current="location">Главная</a>
+        <a href="#episodes">Выпуски</a>
+      </nav>
+      <button class="header-search" id="search-jump" type="button" aria-label="Найти выпуск">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></svg>
+        <span>Поиск</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="archive-title">
+      <div class="hero-scenes" aria-hidden="true">
+        <img class="hero-layer is-visible" src="./assets/hero.webp" alt="" fetchpriority="high">
+        <img class="hero-layer" alt="">
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="shell hero-layout">
+        <div class="hero-main">
+          <p class="eyebrow hero-label"><span></span> ВИДЕОАРХИВ</p>
+          <h1 id="archive-title" aria-label="TIXONSERIES"><span>TIXON</span><span class="outline">SERIES</span></h1>
+          <p class="hero-summary">Нарезки с друзьями.<br>Все выпуски и подборки в одном месте.</p>
+          <div class="hero-actions">
+            <button type="button" class="button button-light" id="hero-play">
+              <svg class="icon-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.3v13.4l11-6.7z"/></svg> Смотреть
+            </button>
+            <a class="button button-glass" href="#episodes">Все выпуски</a>
+          </div>
+        </div>
+
+        <aside class="hero-feature" aria-label="Выбранный выпуск">
+          <p class="eyebrow feature-label" id="feature-label">ДЕМО · ВЫПУСК 01</p>
+          <p class="feature-title" id="feature-title">После заката</p>
+          <div class="feature-footer">
+            <div class="feature-selector" id="feature-selector" aria-label="Выбрать выпуск"></div>
+            <span class="eyebrow feature-position" id="feature-position">01 / 04</span>
+          </div>
+        </aside>
+      </div>
+      <div class="frame-guide" aria-hidden="true"></div>
+    </section>
+
+    <section class="shell library" id="episodes" aria-labelledby="episodes-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-kicker" id="catalog-type">ДЕМОАРХИВ</p>
+          <h2 id="episodes-title">Выпуски</h2>
+        </div>
+        <span id="episode-count" class="eyebrow section-count"></span>
+      </div>
+      <div class="catalog-toolbar">
+        <div class="filters" id="filters" role="group" aria-label="Подборки"></div>
+        <label class="catalog-search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></svg>
+          <input type="search" id="query" placeholder="Найти выпуск" aria-label="Найти выпуск" autocomplete="off">
+        </label>
+      </div>
+      <div class="episode-grid" id="episode-grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p>Ничего не найдено</p>
+        <button class="button button-glass" id="clear" type="button">Сбросить фильтры</button>
+      </div>
+      <p class="sr-only" aria-live="polite" id="results"></p>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-layout">
+      <a href="#home" class="wordmark" aria-label="TIXONSERIES, к началу">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>TIXONSERIES</span>
+      </a>
+    </div>
+  </footer>
+
+  <dialog class="theater" id="theater" aria-labelledby="player-title">
+    <div class="theater-inner">
+      <div class="theater-head">
+        <div>
+          <p class="eyebrow theater-label" id="player-label"></p>
+          <h2 id="player-title"></h2>
+        </div>
+        <button class="icon-button close-theater" id="close-player" type="button" aria-label="Закрыть плеер" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="video-frame">
+        <video id="video" controls playsinline preload="metadata"></video>
+        <p class="video-error" id="video-error" role="status" hidden></p>
+      </div>
+      <div class="theater-foot">
+        <p id="player-description"></p>
+        <div class="player-actions">
+          <button type="button" class="button button-glass" id="share-episode">Ссылка на выпуск</button>
+          <button type="button" class="button button-light" id="next-episode">Следующий</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
